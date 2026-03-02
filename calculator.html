@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator with History</title>
+
+<style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        font-family: Arial, sans-serif;
+    }
+
+    .container {
+        display: flex;
+        gap: 20px;
+    }
+
+    .calculator {
+        background: #222;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        width: 320px;
+    }
+
+    .display {
+        width: 100%;
+        height: 60px;
+        background: #000;
+        color: #0f0;
+        text-align: right;
+        padding: 10px;
+        font-size: 24px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        overflow-x: auto;
+    }
+
+    .buttons {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+    }
+
+    button {
+        padding: 15px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        opacity: 0.8;
+    }
+
+    .operator { background: #ff9500; color: white; }
+    .equal { background: #28a745; color: white; grid-column: span 2; }
+    .clear { background: #dc3545; color: white; }
+    .number { background: #444; color: white; }
+
+    /* History Panel */
+    .history {
+        width: 250px;
+        background: #111;
+        color: white;
+        padding: 15px;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        overflow-y: auto;
+        max-height: 450px;
+    }
+
+    .history h3 {
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    .history-item {
+        padding: 8px;
+        border-bottom: 1px solid #444;
+        font-size: 14px;
+    }
+
+    .clear-history {
+        width: 100%;
+        margin-top: 10px;
+        padding: 8px;
+        background: #dc3545;
+        border: none;
+        border-radius: 8px;
+        color: white;
+        cursor: pointer;
+    }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="calculator">
+        <div id="display" class="display">0</div>
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendValue('/')">÷</button>
+            <button class="operator" onclick="appendValue('*')">×</button>
+            <button class="operator" onclick="appendValue('-')">−</button>
+
+            <button class="number" onclick="appendValue('7')">7</button>
+            <button class="number" onclick="appendValue('8')">8</button>
+            <button class="number" onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendValue('+')">+</button>
+
+            <button class="number" onclick="appendValue('4')">4</button>
+            <button class="number" onclick="appendValue('5')">5</button>
+            <button class="number" onclick="appendValue('6')">6</button>
+            <button class="equal" onclick="calculate()">=</button>
+
+            <button class="number" onclick="appendValue('1')">1</button>
+            <button class="number" onclick="appendValue('2')">2</button>
+            <button class="number" onclick="appendValue('3')">3</button>
+            <button class="number" onclick="appendValue('0')" style="grid-column: span 2;">0</button>
+            <button class="number" onclick="appendValue('.')">.</button>
+        </div>
+    </div>
+
+    <!-- History Section -->
+    <div class="history">
+        <h3>History</h3>
+        <div id="historyList"></div>
+        <button class="clear-history" onclick="clearHistory()">Clear History</button>
+    </div>
+</div>
+
+<script>
+    let display = document.getElementById("display");
+    let historyList = document.getElementById("historyList");
+
+    function appendValue(value) {
+        if (display.innerText === "0") {
+            display.innerText = value;
+        } else {
+            display.innerText += value;
+        }
+    }
+
+    function clearDisplay() {
+        display.innerText = "0";
+    }
+
+    function calculate() {
+        try {
+            let expression = display.innerText;
+            let result = eval(expression);
+            addToHistory(expression, result);
+            display.innerText = result;
+        } catch {
+            display.innerText = "Error";
+        }
+    }
+
+    function addToHistory(expression, result) {
+        let div = document.createElement("div");
+        div.className = "history-item";
+        div.innerText = expression + " = " + result;
+        historyList.prepend(div);
+    }
+
+    function clearHistory() {
+        historyList.innerHTML = "";
+    }
+
+    // Keyboard Support
+    document.addEventListener("keydown", function(event) {
+        const key = event.key;
+
+        if (!isNaN(key) || "+-*/.".includes(key)) {
+            appendValue(key);
+        } else if (key === "Enter") {
+            calculate();
+        } else if (key === "Backspace") {
+            display.innerText = display.innerText.slice(0, -1) || "0";
+        } else if (key.toLowerCase() === "c") {
+            clearDisplay();
+        }
+    });
+</script>
+
+</body>
+</html>
